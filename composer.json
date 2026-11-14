@@ -1,10 +1,16 @@
 {
     "name": "neophyteheaven/ssuite-ui",
-    "description": "Shared UI kit for the s-suite — canonical product registry, Blade/Livewire components, and a Tailwind preset. Built once, consumed by every SaaS app.",
-    "version": "0.1.4",
+    "description": "Shared UI kit for the s-suite \u2014 canonical product registry, Blade/Livewire components, and a Tailwind preset. Built once, consumed by every SaaS app.",
+    "version": "0.1.5",
     "type": "library",
     "license": "proprietary",
-    "keywords": ["s-suite", "laravel", "blade", "tailwind", "ui"],
+    "keywords": [
+        "s-suite",
+        "laravel",
+        "blade",
+        "tailwind",
+        "ui"
+    ],
     "require": {
         "php": "^8.2",
         "illuminate/support": "^10.0|^11.0|^12.0|^13.0",

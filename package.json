@@ -1,15 +1,21 @@
 {
     "name": "@neophyteheaven/ssuite-ui",
-    "version": "0.1.2",
+    "version": "0.1.5",
     "private": true,
     "description": "s-suite shared Tailwind preset + base CSS. Consumed from vendor/ by every app.",
     "main": "tailwind-preset.js",
     "files": [
         "tailwind-preset.js",
-        "resources/css"
+        "resources/css",
+        "resources/js",
+        "resources/views",
+        "scripts"
     ],
     "peerDependencies": {
         "tailwindcss": "^4.0.0",
         "@tailwindcss/forms": "^0.5.0"
+    },
+    "scripts": {
+        "test": "node --test tests/Frontend/*.test.mjs"
     }
 }
