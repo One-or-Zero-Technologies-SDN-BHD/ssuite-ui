@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { dropdownInventory, checkDropdowns, writeBaseline } from '../../scripts/check-dropdowns.mjs';
@@ -59,4 +61,16 @@ test('missing baselines fail closed and the explicit reviewed writer produces a 
     const file=join(root,'tests/Fixtures/dropdown-legacy.json');
     writeBaseline(root,file);
     assert.deepEqual(checkDropdowns(root,JSON.parse(readFileSync(file,'utf8'))),[]);
+}));
+
+
+test('the CLI enforces the policy when invoked through a linked package', () => fixture((root,write) => {
+    const file=join(root,'tests/Fixtures/dropdown-legacy.json');
+    writeBaseline(root,file);
+    write('resources/views/new.blade.php','<select name="unmanaged"></select>');
+    const linked=join(root,'linked-check.mjs');
+    symlinkSync(fileURLToPath(new URL('../../scripts/check-dropdowns.mjs',import.meta.url)),linked);
+    const result=spawnSync(process.execPath,[linked,'--root='+root],{encoding:'utf8'});
+    assert.equal(result.status,1);
+    assert.ok(result.stderr.includes('new or changed unmanaged dropdown'));
 }));

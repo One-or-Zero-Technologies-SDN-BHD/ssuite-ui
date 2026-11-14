@@ -1,6 +1,6 @@
 {
     "name": "@neophyteheaven/ssuite-ui",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "private": true,
     "description": "s-suite shared Tailwind preset + base CSS. Consumed from vendor/ by every app.",
     "main": "tailwind-preset.js",
