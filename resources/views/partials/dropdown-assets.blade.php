@@ -57,6 +57,7 @@
             flex-wrap: nowrap !important;
         }
         .ts-wrapper.single .ts-control > .item {
+            min-width: 0;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -106,7 +107,24 @@
             color: var(--color-brand-300, #a5b4fc) !important;
         }
         .ts-wrapper.single .ts-control { padding-right: 2.5rem !important; position: relative; }
-        .ts-wrapper.single.input-active .ts-control:has(> input) > .item { display: none; }
+        .ts-wrapper.single.input-active:not(.ssuite-inline-search) .ts-control:has(> input) > .item { display: none; }
+        /* Keep the selected item in the layout so compact fields and their
+           dropdown menus keep their width when focus or a search begins. */
+        .ts-wrapper.ssuite-inline-search:not(.input-hidden) .ts-control:has(> .item) > input {
+            position: absolute;
+            inset-inline: 1rem 2.5rem;
+            width: calc(100% - 3.5rem);
+            margin: 0 !important;
+        }
+        .ts-wrapper.ssuite-inline-search:not(.ssuite-searching) .ts-control:has(> .item) > input {
+            caret-color: transparent;
+        }
+        .ts-wrapper.ssuite-inline-search:not(.ssuite-searching) .ts-control:has(> .item) > input::placeholder {
+            color: transparent;
+        }
+        .ts-wrapper.ssuite-inline-search.ssuite-searching .ts-control > .item {
+            visibility: hidden;
+        }
         .ts-wrapper.single .ts-control::after { content: ''; pointer-events: none; position: absolute; right: 1rem; top: 50%; width: .45rem; height: .45rem; border: solid var(--color-gray-500, #6b7280); border-width: 0 1.5px 1.5px 0; transform: translateY(-70%) rotate(45deg); }
         .ts-wrapper.single.dropdown-active .ts-control::after { transform: translateY(-20%) rotate(225deg); }
         html.dark .ts-wrapper.single .ts-control::after { border-color: var(--color-gray-400, #9ca3af); }
@@ -145,12 +163,14 @@
                 el.selectedIndex = selectedIndex;
             }
             const legacy = el.classList.contains('js-select');
+            const preserveOrder = legacy || el.hasAttribute('data-nosort')
+                || el.hasAttribute('data-tom-no-sort') || el.hasAttribute('data-no-sort');
             const options = {
                 create: false,
                 maxOptions: legacy ? null : 1000,
                 plugins: el.multiple ? ['remove_button'] : [],
                 dropdownParent: 'body',
-                sortField: legacy || el.hasAttribute('data-nosort') || el.hasAttribute('data-tom-no-sort') ? [] : { field: 'text', direction: 'asc' },
+                sortField: preserveOrder ? [] : { field: 'text', direction: 'asc' },
                 onItemAdd() { this.setTextboxValue(''); this.refreshOptions(false); },
             };
             if (legacy) {
@@ -166,10 +186,20 @@
             }
             const keepValue = el.hasAttribute('data-tom-keep-value');
             if (keepValue) options.hideSelected = true;
-            if (el.hasAttribute('data-nosearch') || el.hasAttribute('data-tom-no-search')) options.controlInput = null;
+            if (el.hasAttribute('data-nosearch') || el.hasAttribute('data-tom-no-search') || el.hasAttribute('data-no-search')) {
+                options.controlInput = null;
+            }
             if (el.hasAttribute('data-allow-empty')) options.allowEmptyOption = true;
             if (el.querySelector('optgroup')) options.lockOptgroupOrder = true;
             const control = new window.TomSelect(el, options);
+            if (control.settings.mode === 'single' && control.control_input.parentElement === control.control) {
+                const input = control.control_input;
+                const syncSearch = () => control.wrapper.classList.toggle('ssuite-searching', input.value.length > 0);
+                control.wrapper.classList.add('ssuite-inline-search');
+                input.addEventListener('input', syncSearch);
+                // Tom Select emits update when it clears the query programmatically.
+                input.addEventListener('update', syncSearch);
+            }
             if (keepValue) {
                 const syncPlaceholder = () => {
                     const value = control.getValue();

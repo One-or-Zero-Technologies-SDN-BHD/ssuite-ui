@@ -1,7 +1,7 @@
 {
     "name": "neophyteheaven/ssuite-ui",
     "description": "Shared UI kit for the s-suite \u2014 canonical product registry, Blade/Livewire components, and a Tailwind preset. Built once, consumed by every SaaS app.",
-    "version": "0.1.6",
+    "version": "0.1.7",
     "type": "library",
     "license": "proprietary",
     "keywords": [
